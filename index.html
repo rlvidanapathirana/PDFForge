@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDFForge — All-in-One PDF Toolkit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN TOKENS — DARK / LIGHT
+═══════════════════════════════════════════════ */
+:root {
+  --ease: cubic-bezier(.16,1,.3,1);
+  --r: 14px;
+  --r-sm: 8px;
+  --r-lg: 20px;
+}
+[data-theme="dark"] {
+  --bg: #0a0a0f;
+  --bg2: #111118;
+  --bg3: #18181f;
+  --bg4: #1e1e28;
+  --border: rgba(255,255,255,.07);
+  --border-hover: rgba(255,255,255,.14);
+  --text: #f0f0fa;
+  --text2: #9898b8;
+  --text3: #6060808;
+  --accent: #7c6fff;
+  --accent2: #ff6b9d;
+  --accent3: #00e5c0;
+  --accent-glow: rgba(124,111,255,.25);
+  --card: #14141c;
+  --card-hover: #1a1a26;
+  --shadow: 0 4px 24px rgba(0,0,0,.5);
+  --shadow-lg: 0 12px 48px rgba(0,0,0,.7);
+  --badge-free: rgba(0,229,192,.12);
+  --badge-free-text: #00e5c0;
+  --badge-new: rgba(255,107,157,.15);
+  --badge-new-text: #ff6b9d;
+  --header-bg: rgba(10,10,15,.85);
+  --noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+}
+[data-theme="light"] {
+  --bg: #f5f4ff;
+  --bg2: #eeedf8;
+  --bg3: #e8e7f3;
+  --bg4: #dddcee;
+  --border: rgba(0,0,0,.07);
+  --border-hover: rgba(0,0,0,.14);
+  --text: #0f0f1a;
+  --text2: #5a5a78;
+  --text3: #9090aa;
+  --accent: #5b4fff;
+  --accent2: #e0407f;
+  --accent3: #00b89a;
+  --accent-glow: rgba(91,79,255,.2);
+  --card: #ffffff;
+  --card-hover: #f8f7ff;
+  --shadow: 0 4px 20px rgba(0,0,0,.08);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,.13);
+  --badge-free: rgba(0,184,154,.1);
+  --badge-free-text: #009e85;
+  --badge-new: rgba(224,64,127,.12);
+  --badge-new-text: #c9356e;
+  --header-bg: rgba(245,244,255,.88);
+  --noise: none;
+}
+
+/* ═══════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background .3s, color .3s;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: var(--noise);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ═══════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════ */
+header {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--header-bg);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border-bottom: 1px solid var(--border);
+  padding: 0 max(1.5rem, env(safe-area-inset-left));
+}
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.logo {
+  display: flex; align-items: center; gap: .6rem;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.logo-icon {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 9px;
+  display: grid; place-items: center;
+  font-size: .95rem; font-weight: 800;
+  color: #fff;
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+.logo-text {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.25rem;
+  background: linear-gradient(135deg, var(--text) 40%, var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header-search {
+  flex: 1;
+  max-width: 380px;
+  position: relative;
+}
+.header-search input {
+  width: 100%;
+  padding: .55rem 1rem .55rem 2.6rem;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 40px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: .88rem;
+  outline: none;
+  transition: border .2s, background .2s, box-shadow .2s;
+}
+.header-search input:focus {
+  border-color: var(--accent);
+  background: var(--bg4);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.header-search input::placeholder { color: var(--text2); }
+.search-icon {
+  position: absolute; left: .85rem; top: 50%; transform: translateY(-50%);
+  color: var(--text2); width: 16px; height: 16px; pointer-events: none;
+}
+.header-actions { display: flex; align-items: center; gap: .5rem; margin-left: auto; }
+.theme-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text);
+  cursor: pointer;
+  display: grid; place-items: center;
+  transition: all .2s;
+  font-size: 1.1rem;
+}
+.theme-btn:hover { background: var(--bg4); border-color: var(--border-hover); transform: scale(1.07); }
+
+/* ═══════════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════════ */
+.hero {
+  padding: 5rem 1.5rem 3rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(80px);
+  opacity: .18;
+}
+.hero-orb-1 {
+  width: 500px; height: 500px;
+  background: var(--accent);
+  top: -200px; left: 50%; transform: translateX(-60%);
+}
+.hero-orb-2 {
+  width: 350px; height: 350px;
+  background: var(--accent2);
+  top: -80px; right: 10%;
+}
+.hero-orb-3 {
+  width: 300px; height: 300px;
+  background: var(--accent3);
+  bottom: -100px; left: 5%;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .3rem .85rem;
+  background: var(--badge-free);
+  color: var(--badge-free-text);
+  border-radius: 40px;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  border: 1px solid currentColor;
+  opacity: .9;
+}
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  line-height: 1.08;
+  letter-spacing: -.02em;
+  margin-bottom: 1.2rem;
+}
+.hero h1 span {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero p {
+  font-size: 1.05rem;
+  color: var(--text2);
+  max-width: 540px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.65;
+}
+.hero-stats {
+  display: flex; justify-content: center; gap: 2.5rem;
+  flex-wrap: wrap;
+}
+.stat {
+  display: flex; flex-direction: column; align-items: center; gap: .2rem;
+}
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.6rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.stat-label { font-size: .8rem; color: var(--text2); font-weight: 500; }
+
+/* ═══════════════════════════════════════════════
+   FILTER BAR
+═══════════════════════════════════════════════ */
+.filter-wrap {
+  max-width: 1400px; margin: 0 auto;
+  padding: 2rem 1.5rem .5rem;
+}
+.filter-bar {
+  display: flex; gap: .5rem; flex-wrap: wrap;
+  align-items: center;
+}
+.filter-label {
+  font-size: .8rem; color: var(--text2); font-weight: 600;
+  letter-spacing: .05em; text-transform: uppercase;
+  margin-right: .5rem;
+}
+.filter-btn {
+  padding: .42rem 1rem;
+  border-radius: 40px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text2);
+  font-family: inherit; font-size: .82rem; font-weight: 500;
+  cursor: pointer;
+  transition: all .18s;
+  white-space: nowrap;
+}
+.filter-btn:hover { background: var(--bg4); color: var(--text); border-color: var(--border-hover); }
+.filter-btn.active {
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 0 16px var(--accent-glow);
+}
+
+/* ═══════════════════════════════════════════════
+   TOOLS GRID
+═══════════════════════════════════════════════ */
+.tools-wrap {
+  max-width: 1400px; margin: 0 auto;
+  padding: 1.5rem 1.5rem 4rem;
+}
+.section-label {
+  font-family: 'Syne', sans-serif;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: .6rem;
+}
+.section-label::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: var(--border);
+}
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 1rem;
+}
+/* Tool Card */
+.tool-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.4rem 1.2rem 1.2rem;
+  cursor: pointer;
+  transition: all .22s var(--ease);
+  position: relative;
+  overflow: hidden;
+  text-decoration: none;
+  display: flex; flex-direction: column; gap: .75rem;
+  animation: cardIn .4s var(--ease) both;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(12px) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+.tool-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--accent-glow) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity .25s;
+}
+.tool-card:hover {
+  background: var(--card-hover);
+  border-color: var(--border-hover);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+.tool-card:hover::before { opacity: 1; }
+.tool-card.hidden { display: none; }
+
+.card-icon {
+  width: 44px; height: 44px;
+  border-radius: 11px;
+  display: grid; place-items: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.card-badges { display: flex; flex-direction: column; gap: .3rem; align-items: flex-end; }
+.badge {
+  padding: .18rem .55rem;
+  border-radius: 40px;
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.badge-free { background: var(--badge-free); color: var(--badge-free-text); }
+.badge-new  { background: var(--badge-new);  color: var(--badge-new-text);  }
+.badge-pro  { background: rgba(124,111,255,.15); color: var(--accent); }
+
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: .97rem;
+  color: var(--text);
+  line-height: 1.25;
+}
+.card-desc {
+  font-size: .8rem;
+  color: var(--text2);
+  line-height: 1.55;
+  flex: 1;
+}
+.card-action {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: auto;
+}
+.card-cta {
+  font-size: .78rem; font-weight: 600; color: var(--accent);
+  display: flex; align-items: center; gap: .3rem;
+  transition: gap .18s;
+}
+.tool-card:hover .card-cta { gap: .55rem; }
+
+/* color variants */
+.ic-merge   { background: rgba(124,111,255,.14); color: #7c6fff; }
+.ic-split   { background: rgba(255,107,157,.13); color: #ff6b9d; }
+.ic-compress{ background: rgba(0,229,192,.12);   color: #00e5c0; }
+.ic-convert { background: rgba(255,184,0,.12);   color: #ffb800; }
+.ic-edit    { background: rgba(66,153,225,.13);  color: #63b3ed; }
+.ic-sign    { background: rgba(104,211,145,.13); color: #68d391; }
+.ic-protect { background: rgba(252,129,74,.13);  color: #fc814a; }
+.ic-ai      { background: linear-gradient(135deg,rgba(124,111,255,.18),rgba(255,107,157,.18)); color: #b39dff; }
+.ic-org     { background: rgba(161,196,253,.12); color: #a1c4fd; }
+
+/* ═══════════════════════════════════════════════
+   MODAL / TOOL PAGE OVERLAY
+═══════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,.6);
+  backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem;
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  width: 100%; max-width: 640px;
+  max-height: 90vh; overflow-y: auto;
+  padding: 2rem;
+  box-shadow: var(--shadow-lg);
+  transform: scale(.95) translateY(20px);
+  transition: transform .3s var(--ease);
+  position: relative;
+}
+.modal-overlay.open .modal { transform: scale(1) translateY(0); }
+.modal-close {
+  position: absolute; top: 1rem; right: 1rem;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text);
+  cursor: pointer;
+  display: grid; place-items: center;
+  font-size: 1.1rem;
+  transition: all .18s;
+}
+.modal-close:hover { background: var(--bg4); transform: scale(1.07); }
+.modal-icon {
+  width: 60px; height: 60px;
+  border-radius: 16px;
+  display: grid; place-items: center;
+  font-size: 1.8rem;
+  margin-bottom: 1.2rem;
+}
+.modal h2 {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: 1.6rem; margin-bottom: .5rem;
+}
+.modal-meta { display: flex; gap: .5rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+.modal p { color: var(--text2); line-height: 1.7; margin-bottom: 1.5rem; }
+
+/* Drop zone */
+.drop-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--r);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all .22s;
+  background: var(--bg3);
+  margin-bottom: 1.5rem;
+}
+.drop-zone:hover, .drop-zone.drag-over {
+  border-color: var(--accent);
+  background: var(--bg4);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.drop-icon { font-size: 2.5rem; margin-bottom: .8rem; }
+.drop-title { font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: .3rem; }
+.drop-sub { font-size: .84rem; color: var(--text2); }
+.drop-zone input[type=file] { display: none; }
+
+/* Action buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .65rem 1.4rem;
+  border-radius: 40px;
+  border: none;
+  font-family: inherit; font-size: .9rem; font-weight: 600;
+  cursor: pointer; transition: all .2s;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  box-shadow: 0 4px 20px var(--accent-glow);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px var(--accent-glow); }
+.btn-secondary {
+  background: var(--bg4); color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { background: var(--bg3); border-color: var(--border-hover); }
+.btn-row { display: flex; gap: .75rem; flex-wrap: wrap; }
+
+/* Feature list */
+.feature-list {
+  list-style: none;
+  display: grid; grid-template-columns: 1fr 1fr; gap: .5rem;
+  margin-bottom: 1.5rem;
+}
+.feature-list li {
+  display: flex; align-items: center; gap: .5rem;
+  font-size: .84rem; color: var(--text2);
+}
+.feature-list li::before {
+  content: '✓';
+  width: 18px; height: 18px;
+  background: var(--badge-free);
+  color: var(--badge-free-text);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: .65rem; font-weight: 700;
+  flex-shrink: 0;
+}
+/* progress */
+.progress-wrap { margin: 1.5rem 0; display: none; }
+.progress-wrap.show { display: block; }
+.progress-label { font-size: .82rem; color: var(--text2); margin-bottom: .4rem; }
+.progress-bar-bg {
+  height: 6px; border-radius: 40px;
+  background: var(--bg4);
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; border-radius: 40px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  width: 0%; transition: width .4s;
+}
+.success-msg {
+  display: none;
+  background: var(--badge-free);
+  color: var(--badge-free-text);
+  border-radius: var(--r-sm);
+  padding: .85rem 1rem;
+  font-size: .88rem; font-weight: 500;
+  align-items: center; gap: .6rem;
+}
+.success-msg.show { display: flex; }
+
+/* ═══════════════════════════════════════════════
+   NO RESULTS
+═══════════════════════════════════════════════ */
+.no-results {
+  display: none;
+  flex-direction: column; align-items: center;
+  padding: 4rem 1rem; text-align: center;
+  color: var(--text2);
+  grid-column: 1 / -1;
+}
+.no-results.show { display: flex; }
+.no-results-icon { font-size: 3rem; margin-bottom: 1rem; opacity: .5; }
+
+/* ═══════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════ */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+.footer-inner { max-width: 1400px; margin: 0 auto; }
+.footer-logo {
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: .6rem;
+}
+.footer-tagline { font-size: .84rem; color: var(--text2); margin-bottom: 1.5rem; }
+.footer-links {
+  display: flex; justify-content: center; gap: 1.5rem;
+  flex-wrap: wrap; margin-bottom: 2rem;
+}
+.footer-links a {
+  font-size: .83rem; color: var(--text2);
+  text-decoration: none; transition: color .18s;
+}
+.footer-links a:hover { color: var(--accent); }
+.footer-copy {
+  font-size: .8rem; color: var(--text2);
+  line-height: 1.8;
+}
+.footer-copy .heart { color: #ff6b9d; display: inline-block; animation: heartbeat 1.6s ease-in-out infinite; }
+@keyframes heartbeat {
+  0%,100% { transform: scale(1); }
+  14% { transform: scale(1.25); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.15); }
+  70% { transform: scale(1); }
+}
+.footer-copy a {
+  color: var(--accent); text-decoration: none;
+  font-weight: 500; transition: opacity .18s;
+}
+.footer-copy a:hover { opacity: .8; }
+
+/* ═══════════════════════════════════════════════
+   SCROLL TO TOP
+═══════════════════════════════════════════════ */
+.scroll-top {
+  position: fixed; bottom: 1.5rem; right: 1.5rem;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; border: none; cursor: pointer;
+  display: grid; place-items: center;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 20px var(--accent-glow);
+  opacity: 0; transform: scale(.8);
+  transition: all .3s var(--ease);
+  z-index: 90;
+}
+.scroll-top.show { opacity: 1; transform: scale(1); }
+.scroll-top:hover { transform: scale(1.1); }
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media (max-width: 640px) {
+  .header-search { display: none; }
+  .hero { padding: 3.5rem 1rem 2rem; }
+  .hero-stats { gap: 1.5rem; }
+  .tools-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .75rem; }
+  .filter-wrap, .tools-wrap { padding-left: 1rem; padding-right: 1rem; }
+  .feature-list { grid-template-columns: 1fr; }
+  .modal { padding: 1.5rem; }
+  .stat-num { font-size: 1.3rem; }
+}
+@media (max-width: 400px) {
+  .tools-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* Stagger animation delays */
+.tool-card:nth-child(1)  { animation-delay: .03s }
+.tool-card:nth-child(2)  { animation-delay: .06s }
+.tool-card:nth-child(3)  { animation-delay: .09s }
+.tool-card:nth-child(4)  { animation-delay: .12s }
+.tool-card:nth-child(5)  { animation-delay: .15s }
+.tool-card:nth-child(6)  { animation-delay: .18s }
+.tool-card:nth-child(7)  { animation-delay: .21s }
+.tool-card:nth-child(8)  { animation-delay: .24s }
+.tool-card:nth-child(9)  { animation-delay: .27s }
+.tool-card:nth-child(10) { animation-delay: .30s }
+.tool-card:nth-child(11) { animation-delay: .33s }
+.tool-card:nth-child(12) { animation-delay: .36s }
+.tool-card:nth-child(n+13){ animation-delay: .39s }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <div class="logo-icon">⚡</div>
+      <span class="logo-text">PDFForge</span>
+    </a>
+    <div class="header-search">
+      <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Search tools…" autocomplete="off">
+    </div>
+    <div class="header-actions">
+      <button class="theme-btn" id="themeBtn" title="Toggle theme">🌙</button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="hero-orb hero-orb-3"></div>
+  <div class="hero-badge">✦ 100% Free · No Sign-up Required</div>
+  <h1>Every PDF Tool<br>You'll Ever Need. <span>Free.</span></h1>
+  <p>Merge, split, compress, convert, sign, protect and much more — all powered in your browser. Zero uploads to our servers. Your files, your privacy.</p>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-num">30+</span><span class="stat-label">Tools</span></div>
+    <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Free Forever</span></div>
+    <div class="stat"><span class="stat-num">0</span><span class="stat-label">Data Stored</span></div>
+    <div class="stat"><span class="stat-num">∞</span><span class="stat-label">Uses</span></div>
+  </div>
+</section>
+
+<!-- FILTERS -->
+<div class="filter-wrap">
+  <div class="filter-bar">
+    <span class="filter-label">Filter</span>
+    <button class="filter-btn active" data-filter="all">All Tools</button>
+    <button class="filter-btn" data-filter="organize">Organize</button>
+    <button class="filter-btn" data-filter="convert">Convert</button>
+    <button class="filter-btn" data-filter="edit">Edit & Annotate</button>
+    <button class="filter-btn" data-filter="security">Security</button>
+    <button class="filter-btn" data-filter="ai">AI Powered</button>
+    <button class="filter-btn" data-filter="new">🔥 New</button>
+  </div>
+</div>
+
+<!-- TOOLS GRID -->
+<div class="tools-wrap">
+  <div class="tools-grid" id="toolsGrid">
+
+    <!-- ORGANIZE -->
+    <div class="tool-card" data-cat="organize" data-tool="merge">
+      <div class="card-top">
+        <div class="card-icon ic-merge">🔗</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Merge PDF</div>
+      <div class="card-desc">Combine multiple PDFs into one in any order you choose.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="organize" data-tool="split">
+      <div class="card-top">
+        <div class="card-icon ic-split">✂️</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Split PDF</div>
+      <div class="card-desc">Separate pages into individual files or extract ranges.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="organize" data-tool="organize">
+      <div class="card-top">
+        <div class="card-icon ic-org">📋</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Organize PDF</div>
+      <div class="card-desc">Reorder, add, or delete pages with an intuitive drag-and-drop interface.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="organize" data-tool="rotate">
+      <div class="card-top">
+        <div class="card-icon ic-org">🔄</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Rotate PDF</div>
+      <div class="card-desc">Rotate single pages or entire PDF documents in seconds.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="organize" data-tool="crop">
+      <div class="card-top">
+        <div class="card-icon ic-edit">🔲</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Crop PDF</div>
+      <div class="card-desc">Trim margins or select specific areas to crop on any page.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="organize" data-tool="pagenumbers">
+      <div class="card-top">
+        <div class="card-icon ic-org">🔢</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Page Numbers</div>
+      <div class="card-desc">Add customizable page numbers — choose position, font, and style.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <!-- CONVERT -->
+    <div class="tool-card" data-cat="convert" data-tool="compress">
+      <div class="card-top">
+        <div class="card-icon ic-compress">🗜️</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Compress PDF</div>
+      <div class="card-desc">Shrink file size while keeping quality as high as possible.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="convert" data-tool="pdf-to-word">
+      <div class="card-top">
+        <div class="card-icon ic-convert">📝</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">PDF to Word</div>
+      <div class="card-desc">Convert PDFs to fully editable DOC and DOCX documents accurately.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="convert" data-tool="pdf-to-ppt">
+      <div class="card-top">
+        <div class="card-icon ic-convert">📊</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">PDF to PowerPoint</div>
+      <div class="card-desc">Transform PDF slides into editable PPT and PPTX presentations.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="convert" data-tool="pdf-to-excel">
+      <div class="card-top">
+        <div class="card-icon ic-convert">📈</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">PDF to Excel</div>
+      <div class="card-desc">Extract tables from PDFs into clean, editable Excel spreadsheets.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="convert" data-tool="word-to-pdf">
+      <div class="card-top">
+        <div class="card-icon ic-convert">📄</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Word to PDF</div>
+      <div class="card-desc">Convert DOC and DOCX files to PDF preserving all formatting.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="convert" data-tool="ppt-to-pdf">
+      <div class="card-top">
+        <div class="card-icon ic-convert">🎯</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">PowerPoint to PDF</div>
+      <div class="card-desc">Make slides universally readable by converting PPT to PDF.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="convert" data-tool="excel-to-pdf">
+      <div class="card-top">
+        <div class="card-icon ic-convert">📉</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Excel to PDF</div>
+      <div class="card-desc">Turn spreadsheets into clean, shareable PDF documents.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="convert" data-tool="pdf-to-jpg">
+      <div class="card-top">
+        <div class="card-icon ic-edit">🖼️</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">PDF to JPG</div>
+      <div class="card-desc">Convert PDF pages to high-quality JPG images or extract all embedded images.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="convert" data-tool="jpg-to-pdf">
+      <div class="card-top">
+        <div class="card-icon ic-edit">🖼️</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">JPG to PDF</div>
+      <div class="card-desc">Convert JPG images to PDF instantly. Adjust orientation and margins.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="convert" data-tool="html-to-pdf">
+      <div class="card-top">
+        <div class="card-icon ic-convert">🌐</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">HTML to PDF</div>
+      <div class="card-desc">Convert any webpage to PDF by pasting a URL. One click conversion.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="convert" data-tool="pdf-to-pdfa">
+      <div class="card-top">
+        <div class="card-icon ic-org">🗂️</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">PDF to PDF/A</div>
+      <div class="card-desc">Convert to ISO-standardized PDF/A format for long-term archiving.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <!-- EDIT & ANNOTATE -->
+    <div class="tool-card" data-cat="edit" data-tool="edit">
+      <div class="card-top">
+        <div class="card-icon ic-edit">✏️</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Edit PDF</div>
+      <div class="card-desc">Add text, images, shapes, and freehand annotations. Full control over fonts and colors.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="edit" data-tool="sign">
+      <div class="card-top">
+        <div class="card-icon ic-sign">✍️</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Sign PDF</div>
+      <div class="card-desc">Draw, type, or upload your signature. Request e-signatures from others.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="edit" data-tool="watermark">
+      <div class="card-top">
+        <div class="card-icon ic-edit">💧</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Watermark PDF</div>
+      <div class="card-desc">Stamp text or image watermarks with custom typography, transparency, and positioning.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="edit" data-tool="redact">
+      <div class="card-top">
+        <div class="card-icon ic-protect">⬛</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Redact PDF</div>
+      <div class="card-desc">Permanently remove sensitive text and graphics from your PDF documents.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="edit" data-tool="compare">
+      <div class="card-top">
+        <div class="card-icon ic-edit">🔍</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Compare PDF</div>
+      <div class="card-desc">Side-by-side document comparison to spot all changes between versions.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="edit" data-tool="repair">
+      <div class="card-top">
+        <div class="card-icon ic-protect">🔧</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Repair PDF</div>
+      <div class="card-desc">Restore corrupted PDF files and recover data from damaged documents.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="edit" data-tool="scan">
+      <div class="card-top">
+        <div class="card-icon ic-edit">📷</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Scan to PDF</div>
+      <div class="card-desc">Capture document scans from your mobile device and convert to PDF instantly.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <!-- SECURITY -->
+    <div class="tool-card" data-cat="security" data-tool="unlock">
+      <div class="card-top">
+        <div class="card-icon ic-protect">🔓</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Unlock PDF</div>
+      <div class="card-desc">Remove password protection from PDFs you have permission to access.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="security" data-tool="protect">
+      <div class="card-top">
+        <div class="card-icon ic-protect">🔒</div>
+        <div class="card-badges"><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Protect PDF</div>
+      <div class="card-desc">Encrypt documents with a password to prevent unauthorized access.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <!-- AI TOOLS -->
+    <div class="tool-card" data-cat="ai edit new" data-tool="ocr">
+      <div class="card-top">
+        <div class="card-icon ic-ai">👁️</div>
+        <div class="card-badges"><span class="badge badge-new">New</span><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">OCR PDF</div>
+      <div class="card-desc">AI-powered OCR converts scanned PDFs into searchable and selectable text.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="ai new" data-tool="summarize">
+      <div class="card-top">
+        <div class="card-icon ic-ai">✨</div>
+        <div class="card-badges"><span class="badge badge-new">New</span><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">AI Summarizer</div>
+      <div class="card-desc">Generate concise, accurate summaries from documents and essays using AI.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="ai new" data-tool="translate">
+      <div class="card-top">
+        <div class="card-icon ic-ai">🌍</div>
+        <div class="card-badges"><span class="badge badge-new">New</span><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">Translate PDF</div>
+      <div class="card-desc">AI-powered translation preserving fonts, layout, and all original formatting.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+    <div class="tool-card" data-cat="ai edit new" data-tool="pdfforms">
+      <div class="card-top">
+        <div class="card-icon ic-ai">📋</div>
+        <div class="card-badges"><span class="badge badge-new">New</span><span class="badge badge-free">Free</span></div>
+      </div>
+      <div class="card-title">PDF Forms</div>
+      <div class="card-desc">Auto-detect fields, create interactive fillable PDFs, or fill forms directly.</div>
+      <div class="card-action"><span class="card-cta">Use Tool →</span></div>
+    </div>
+
+  </div>
+
+  <div class="no-results" id="noResults">
+    <div class="no-results-icon">🔍</div>
+    <strong>No tools found</strong>
+    <span style="font-size:.85rem;margin-top:.4rem">Try a different search term or clear filters</span>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-icon" id="modalIcon"></div>
+    <h2 id="modalTitle"></h2>
+    <div class="modal-meta" id="modalMeta"></div>
+    <p id="modalDesc"></p>
+    <ul class="feature-list" id="modalFeatures"></ul>
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="fileInput" multiple>
+      <div class="drop-icon" id="dropIcon">📂</div>
+      <div class="drop-title">Drop files here or click to browse</div>
+      <div class="drop-sub">Supports PDF, DOC, JPG, PNG and more</div>
+    </div>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-label" id="progressLabel">Processing…</div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+    </div>
+    <div class="success-msg" id="successMsg">
+      <span>✅</span><span id="successText">Done! Your file is ready.</span>
+    </div>
+    <div class="btn-row" id="btnRow">
+      <button class="btn btn-primary" id="actionBtn">⚡ Process File</button>
+      <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">⚡ PDFForge</div>
+    <div class="footer-tagline">All-in-one PDF toolkit — Completely free, no sign-up, no limits.</div>
+    <div class="footer-links">
+      <a href="#">About</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms</a>
+      <a href="#">Blog</a>
+      <a href="#">Contact</a>
+      <a href="https://github.com/" target="_blank">GitHub ↗</a>
+    </div>
+    <div class="footer-copy">
+      © <span id="footerYear"></span> Developed with <span class="heart">♥</span> by
+      <a href="https://lakshan.vercel.app/" target="_blank" rel="noopener">V.P.R. Lakshan Vidanapathirana</a>
+    </div>
+  </div>
+</footer>
+
+<button class="scroll-top" id="scrollTop" title="Back to top">↑</button>
+
+<script>
+// ──────────────────────────────────────────────
+// TOOL DATA
+// ──────────────────────────────────────────────
+const TOOLS = {
+  merge: {
+    title: "Merge PDF", icon: "🔗", iconClass: "ic-merge",
+    desc: "Combine multiple PDF documents into a single file. Drag to reorder, add or remove files until you're happy with the result — then merge in one click.",
+    features: ["Unlimited PDFs", "Drag & reorder pages", "Keep original quality", "Instant download", "No file size limit", "100% private"],
+    dropIcon: "📄", accept: ".pdf", multiple: true, btnText: "⚡ Merge PDFs"
+  },
+  split: {
+    title: "Split PDF", icon: "✂️", iconClass: "ic-split",
+    desc: "Separate a PDF into individual pages or custom page ranges. Extract exactly the pages you need and save them as separate files.",
+    features: ["Split by page range", "Extract single pages", "Split by odd/even", "Batch processing", "Keep bookmarks", "High fidelity output"],
+    dropIcon: "📄", accept: ".pdf", btnText: "✂️ Split PDF"
+  },
+  compress: {
+    title: "Compress PDF", icon: "🗜️", iconClass: "ic-compress",
+    desc: "Reduce your PDF file size while preserving the best possible quality. Three compression levels — choose between extreme compression or high quality.",
+    features: ["3 compression levels", "Up to 90% size reduction", "Batch compression", "Lossless option", "Quality preview", "One-click download"],
+    dropIcon: "📄", accept: ".pdf", btnText: "🗜️ Compress PDF"
+  },
+  "pdf-to-word": {
+    title: "PDF to Word", icon: "📝", iconClass: "ic-convert",
+    desc: "Convert PDF documents to fully editable DOC and DOCX Word documents. Almost 100% accurate formatting preservation with fonts, tables, and layouts intact.",
+    features: ["DOC & DOCX output", "Table preservation", "Font matching", "Image extraction", "Batch convert", "Layout accuracy"],
+    dropIcon: "📄", accept: ".pdf", btnText: "📝 Convert to Word"
+  },
+  "pdf-to-ppt": {
+    title: "PDF to PowerPoint", icon: "📊", iconClass: "ic-convert",
+    desc: "Transform PDF presentations into fully editable PowerPoint slideshows. Each PDF page becomes an editable PPT slide with text, images and objects intact.",
+    features: ["PPT & PPTX output", "Slide per page", "Text extraction", "Image handling", "Speaker notes", "Shape detection"],
+    dropIcon: "📄", accept: ".pdf", btnText: "📊 Convert to PPT"
+  },
+  "pdf-to-excel": {
+    title: "PDF to Excel", icon: "📈", iconClass: "ic-convert",
+    desc: "Extract tables and data from PDF documents straight into editable Excel spreadsheets. Intelligent cell detection keeps your data structured and ready to use.",
+    features: ["XLSX & XLS output", "Smart table detection", "Multi-sheet output", "Formula preservation", "Batch conversion", "Cell formatting"],
+    dropIcon: "📄", accept: ".pdf", btnText: "📈 Convert to Excel"
+  },
+  "word-to-pdf": {
+    title: "Word to PDF", icon: "📄", iconClass: "ic-convert",
+    desc: "Convert Microsoft Word DOC and DOCX files to PDF format. Preserves all fonts, tables, images, and formatting for a perfect PDF every time.",
+    features: ["DOC & DOCX support", "Font embedding", "Table of contents", "Hyperlinks preserved", "Image quality", "Password protect"],
+    dropIcon: "📝", accept: ".doc,.docx", btnText: "📄 Convert to PDF"
+  },
+  "ppt-to-pdf": {
+    title: "PowerPoint to PDF", icon: "🎯", iconClass: "ic-convert",
+    desc: "Convert PowerPoint presentations to universally readable PDFs. All slides, animations stills, speaker notes and graphics are perfectly preserved.",
+    features: ["PPT & PPTX support", "Slide layout kept", "Notes included", "Image quality", "Hyperlinks", "One slide per page"],
+    dropIcon: "📊", accept: ".ppt,.pptx", btnText: "🎯 Convert to PDF"
+  },
+  "excel-to-pdf": {
+    title: "Excel to PDF", icon: "📉", iconClass: "ic-convert",
+    desc: "Turn Excel spreadsheets into clean, shareable PDF documents. Maintain cell formatting, colors, borders, and formulas display in your exported PDF.",
+    features: ["XLS & XLSX support", "Cell formatting", "Chart export", "Multi-sheet support", "Page orientation", "Print area setting"],
+    dropIcon: "📈", accept: ".xls,.xlsx", btnText: "📉 Convert to PDF"
+  },
+  "pdf-to-jpg": {
+    title: "PDF to JPG", icon: "🖼️", iconClass: "ic-edit",
+    desc: "Convert every PDF page into a high-quality JPG image, or extract all images embedded in your PDF. Choose your DPI and quality output.",
+    features: ["High DPI export", "All pages or selected", "JPG & PNG output", "Batch export", "Image extraction", "Quality control"],
+    dropIcon: "📄", accept: ".pdf", btnText: "🖼️ Convert to JPG"
+  },
+  "jpg-to-pdf": {
+    title: "JPG to PDF", icon: "🖼️", iconClass: "ic-edit",
+    desc: "Combine multiple JPG images into a single PDF. Adjust orientation (portrait/landscape), margins, and image compression to get the perfect result.",
+    features: ["Multiple JPGs", "Custom margins", "Orientation control", "Compression levels", "Page size options", "Instant preview"],
+    dropIcon: "🖼️", accept: ".jpg,.jpeg,.png,.gif,.webp", multiple: true, btnText: "📄 Convert to PDF"
+  },
+  "html-to-pdf": {
+    title: "HTML to PDF", icon: "🌐", iconClass: "ic-convert",
+    desc: "Convert any webpage to PDF by pasting its URL. Renders the full page with CSS, fonts, and images intact for a pixel-perfect PDF snapshot.",
+    features: ["Any public URL", "Full page render", "CSS & fonts kept", "Header/footer add", "Page size control", "One-click export"],
+    dropIcon: "🌐", accept: null, urlMode: true, btnText: "🌐 Convert Page"
+  },
+  edit: {
+    title: "Edit PDF", icon: "✏️", iconClass: "ic-edit",
+    desc: "Add text, images, shapes, lines, and freehand annotations to any PDF. Full control over font, size, color, and position of all added elements.",
+    features: ["Text editing", "Image insertion", "Shapes & lines", "Freehand drawing", "Highlight & underline", "Sticky notes"],
+    dropIcon: "📄", accept: ".pdf", btnText: "✏️ Edit PDF"
+  },
+  sign: {
+    title: "Sign PDF", icon: "✍️", iconClass: "ic-sign",
+    desc: "Digitally sign PDFs yourself or send them to others for electronic signatures. Draw, type, or upload your signature image for a professional result.",
+    features: ["Draw signature", "Type signature", "Upload image sig", "Multi-party signing", "Audit trail", "Legally valid"],
+    dropIcon: "📄", accept: ".pdf", btnText: "✍️ Sign PDF"
+  },
+  watermark: {
+    title: "Watermark PDF", icon: "💧", iconClass: "ic-edit",
+    desc: "Stamp a text or image watermark across your entire PDF. Customize typography, transparency, rotation, size, and position for each page.",
+    features: ["Text watermarks", "Image watermarks", "Custom opacity", "Rotation control", "Position & size", "All pages or select"],
+    dropIcon: "📄", accept: ".pdf", btnText: "💧 Add Watermark"
+  },
+  unlock: {
+    title: "Unlock PDF", icon: "🔓", iconClass: "ic-protect",
+    desc: "Remove password security from PDFs you have legal access to. Simply upload your file, enter the password, and download the unlocked PDF instantly.",
+    features: ["128-bit encryption", "256-bit encryption", "Owner password", "User password", "Permission removal", "Instant unlock"],
+    dropIcon: "📄", accept: ".pdf", btnText: "🔓 Unlock PDF"
+  },
+  protect: {
+    title: "Protect PDF", icon: "🔒", iconClass: "ic-protect",
+    desc: "Encrypt your PDF with a strong password to prevent unauthorized access. Control print, copy, and edit permissions independently.",
+    features: ["AES 256-bit encryption", "Custom password", "Print restrict", "Copy restrict", "Edit restrict", "Permission levels"],
+    dropIcon: "📄", accept: ".pdf", btnText: "🔒 Protect PDF"
+  },
+  ocr: {
+    title: "OCR PDF", icon: "👁️", iconClass: "ic-ai",
+    desc: "Convert scanned PDFs into searchable, selectable text documents using advanced AI Optical Character Recognition. Supports 30+ languages.",
+    features: ["AI-powered OCR", "30+ languages", "Scanned PDFs", "Image PDFs", "Searchable output", "Selectable text"],
+    dropIcon: "📄", accept: ".pdf", btnText: "👁️ Run OCR"
+  },
+  summarize: {
+    title: "AI Summarizer", icon: "✨", iconClass: "ic-ai",
+    desc: "Generate intelligent, concise summaries from long articles, documents, and essays using AI. Get the key points in seconds without reading the whole document.",
+    features: ["AI-powered summary", "Key point extraction", "Custom length", "Multiple languages", "PDF & text input", "Bullet or paragraph"],
+    dropIcon: "📄", accept: ".pdf,.txt,.doc,.docx", btnText: "✨ Summarize"
+  },
+  translate: {
+    title: "Translate PDF", icon: "🌍", iconClass: "ic-ai",
+    desc: "AI-powered PDF translation preserving original fonts, layout, images, and all formatting. Supports 50+ language pairs with professional accuracy.",
+    features: ["50+ languages", "Layout preserved", "Font matching", "AI accuracy", "Batch translate", "Bilingual output"],
+    dropIcon: "📄", accept: ".pdf", btnText: "🌍 Translate PDF"
+  },
+  pdfforms: {
+    title: "PDF Forms", icon: "📋", iconClass: "ic-ai",
+    desc: "Auto-detect and create interactive fillable PDF forms. Add text fields, checkboxes, dropdowns, and radio buttons. Or fill existing PDF forms directly.",
+    features: ["Auto-detect fields", "Text fields", "Checkboxes", "Radio buttons", "Dropdown lists", "Export filled form"],
+    dropIcon: "📄", accept: ".pdf", btnText: "📋 Open Form Editor"
+  },
+  organize: {
+    title: "Organize PDF", icon: "📋", iconClass: "ic-org",
+    desc: "Sort, reorder, add, or delete pages with an intuitive visual drag-and-drop interface. Preview all pages as thumbnails and rearrange with ease.",
+    features: ["Drag & drop pages", "Thumbnail preview", "Delete pages", "Add blank pages", "Duplicate pages", "Rotate individual"],
+    dropIcon: "📄", accept: ".pdf", btnText: "📋 Organize PDF"
+  },
+  rotate: {
+    title: "Rotate PDF", icon: "🔄", iconClass: "ic-org",
+    desc: "Rotate one or all pages in your PDF by 90°, 180°, or 270°. Apply to specific pages or the whole document — even batch rotate multiple PDFs.",
+    features: ["90°/180°/270°", "All or select pages", "Batch rotate", "Preserve quality", "Auto-detect", "Instant preview"],
+    dropIcon: "📄", accept: ".pdf", btnText: "🔄 Rotate PDF"
+  },
+  crop: {
+    title: "Crop PDF", icon: "🔲", iconClass: "ic-edit",
+    desc: "Trim unwanted margins or select a specific area to keep. Apply the crop to one page or the entire document in one action.",
+    features: ["Visual crop tool", "Margin trimming", "Custom area", "Apply to all pages", "Undo & redo", "Pixel-perfect"],
+    dropIcon: "📄", accept: ".pdf", btnText: "🔲 Crop PDF"
+  },
+  pagenumbers: {
+    title: "Page Numbers", icon: "🔢", iconClass: "ic-org",
+    desc: "Add page numbers to your PDF with full customization. Choose position (header/footer), font family, size, color, and start number.",
+    features: ["Custom position", "Font & size", "Color picker", "Start number", "Roman numerals", "Apply to range"],
+    dropIcon: "📄", accept: ".pdf", btnText: "🔢 Add Page Numbers"
+  },
+  redact: {
+    title: "Redact PDF", icon: "⬛", iconClass: "ic-protect",
+    desc: "Permanently remove sensitive text and graphics from PDFs. Once redacted, the information cannot be recovered — perfect for legal and compliance needs.",
+    features: ["Permanent removal", "Text & images", "Area selection", "Search & redact", "Multiple pages", "Compliance ready"],
+    dropIcon: "📄", accept: ".pdf", btnText: "⬛ Redact PDF"
+  },
+  compare: {
+    title: "Compare PDF", icon: "🔍", iconClass: "ic-edit",
+    desc: "Show a side-by-side comparison of two PDF documents and automatically highlight all differences. Perfect for reviewing document changes and revisions.",
+    features: ["Side-by-side view", "Change highlighting", "Text diff", "Image diff", "Summary report", "Export markup"],
+    dropIcon: "📄", accept: ".pdf", multiple: true, btnText: "🔍 Compare PDFs"
+  },
+  repair: {
+    title: "Repair PDF", icon: "🔧", iconClass: "ic-protect",
+    desc: "Recover and repair damaged or corrupted PDF files. Fix broken internal structure, recover text and images, and restore your document as much as possible.",
+    features: ["Fix corrupt files", "Recover text", "Recover images", "Fix structure", "Preview before save", "Detailed report"],
+    dropIcon: "📄", accept: ".pdf", btnText: "🔧 Repair PDF"
+  },
+  scan: {
+    title: "Scan to PDF", icon: "📷", iconClass: "ic-edit",
+    desc: "Use your device camera or upload photos to create PDF documents from physical papers. Auto-edge detection and perspective correction built-in.",
+    features: ["Camera capture", "Auto edge detect", "Perspective fix", "Multi-page scan", "B&W or color", "Instant PDF"],
+    dropIcon: "📷", accept: "image/*", multiple: true, btnText: "📷 Scan to PDF"
+  },
+  "pdf-to-pdfa": {
+    title: "PDF to PDF/A", icon: "🗂️", iconClass: "ic-org",
+    desc: "Convert standard PDFs to ISO-standardized PDF/A format, designed for long-term digital preservation. Embeds all fonts and color profiles.",
+    features: ["PDF/A-1b", "PDF/A-2b", "PDF/A-3b", "Font embedding", "Color profile", "Validation report"],
+    dropIcon: "📄", accept: ".pdf", btnText: "🗂️ Convert to PDF/A"
+  }
+};
+
+// ──────────────────────────────────────────────
+// DOM REFS
+// ──────────────────────────────────────────────
+const overlay     = document.getElementById('modalOverlay');
+const modal       = document.getElementById('modal');
+const modalClose  = document.getElementById('modalClose');
+const modalIcon   = document.getElementById('modalIcon');
+const modalTitle  = document.getElementById('modalTitle');
+const modalMeta   = document.getElementById('modalMeta');
+const modalDesc   = document.getElementById('modalDesc');
+const modalFeat   = document.getElementById('modalFeatures');
+const dropZone    = document.getElementById('dropZone');
+const fileInput   = document.getElementById('fileInput');
+const dropIcon    = document.getElementById('dropIcon');
+const actionBtn   = document.getElementById('actionBtn');
+const cancelBtn   = document.getElementById('cancelBtn');
+const progressW   = document.getElementById('progressWrap');
+const progressL   = document.getElementById('progressLabel');
+const progressF   = document.getElementById('progressFill');
+const successMsg  = document.getElementById('successMsg');
+const successTxt  = document.getElementById('successText');
+const themeBtn    = document.getElementById('themeBtn');
+const searchInput = document.getElementById('searchInput');
+const toolsGrid   = document.getElementById('toolsGrid');
+const noResults   = document.getElementById('noResults');
+const scrollTopBtn= document.getElementById('scrollTop');
+
+// ──────────────────────────────────────────────
+// THEME
+// ──────────────────────────────────────────────
+let theme = localStorage.getItem('theme') || 'dark';
+applyTheme(theme);
+
+function applyTheme(t) {
+  theme = t;
+  document.documentElement.setAttribute('data-theme', t);
+  themeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
+  localStorage.setItem('theme', t);
+}
+themeBtn.addEventListener('click', () => applyTheme(theme === 'dark' ? 'light' : 'dark'));
+
+// ──────────────────────────────────────────────
+// FOOTER YEAR
+// ──────────────────────────────────────────────
+document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+// ──────────────────────────────────────────────
+// FILTER
+// ──────────────────────────────────────────────
+let activeFilter = 'all';
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    applyFilters();
+  });
+});
+
+function applyFilters() {
+  const q = searchInput.value.toLowerCase().trim();
+  let visible = 0;
+  document.querySelectorAll('.tool-card').forEach(card => {
+    const cats = card.dataset.cat || '';
+    const title = card.querySelector('.card-title').textContent.toLowerCase();
+    const desc  = card.querySelector('.card-desc').textContent.toLowerCase();
+    const matchFilter = activeFilter === 'all' || cats.includes(activeFilter);
+    const matchSearch = !q || title.includes(q) || desc.includes(q);
+    if (matchFilter && matchSearch) {
+      card.classList.remove('hidden'); visible++;
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+  noResults.classList.toggle('show', visible === 0);
+}
+
+searchInput.addEventListener('input', applyFilters);
+
+// ──────────────────────────────────────────────
+// MODAL OPEN
+// ──────────────────────────────────────────────
+document.querySelectorAll('.tool-card').forEach(card => {
+  card.addEventListener('click', () => openModal(card.dataset.tool));
+});
+
+function openModal(toolKey) {
+  const t = TOOLS[toolKey];
+  if (!t) return;
+
+  modalIcon.className = 'modal-icon ' + t.iconClass;
+  modalIcon.textContent = t.icon;
+  modalTitle.textContent = t.title;
+  modalDesc.textContent = t.desc;
+
+  // meta badges
+  modalMeta.innerHTML = '<span class="badge badge-free">Free</span>';
+  if (toolKey === 'summarize' || toolKey === 'translate' || toolKey === 'ocr' || toolKey === 'pdfforms')
+    modalMeta.innerHTML += ' <span class="badge badge-new">New</span>';
+  modalMeta.innerHTML += ' <span class="badge badge-pro" style="background:rgba(0,229,192,.12);color:var(--accent3)">🔒 Browser-Only</span>';
+
+  // features
+  modalFeat.innerHTML = t.features.map(f => `<li>${f}</li>`).join('');
+
+  // drop zone
+  dropIcon.textContent = t.dropIcon;
+  if (t.urlMode) {
+    dropZone.innerHTML = `
+      <div class="drop-icon">🌐</div>
+      <div class="drop-title">Enter webpage URL</div>
+      <input type="text" id="urlInput" placeholder="https://example.com" style="width:100%;margin-top:.8rem;padding:.6rem 1rem;border-radius:8px;border:1px solid var(--border);background:var(--bg4);color:var(--text);font-family:inherit;font-size:.88rem;outline:none;">
+    `;
+  } else {
+    dropZone.innerHTML = `
+      <input type="file" id="fileInput" ${t.multiple ? 'multiple' : ''} accept="${t.accept || '.pdf'}">
+      <div class="drop-icon">${t.dropIcon}</div>
+      <div class="drop-title">Drop files here or click to browse</div>
+      <div class="drop-sub">Supports ${(t.accept || '.pdf').replace(/\./g,'').replace(/,/g,' · ').toUpperCase()}</div>
+    `;
+    const fi = dropZone.querySelector('#fileInput');
+    fi.addEventListener('change', e => { if (e.target.files.length) highlightDrop(e.target.files[0].name); });
+  }
+
+  // reset state
+  progressW.classList.remove('show');
+  successMsg.classList.remove('show');
+  progressF.style.width = '0%';
+  actionBtn.textContent = t.btnText;
+  actionBtn.onclick = () => simulateProcess(t);
+  cancelBtn.onclick = closeModal;
+
+  // drag & drop
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault(); dropZone.classList.remove('drag-over');
+    highlightDrop(e.dataTransfer.files[0]?.name);
+  });
+  dropZone.addEventListener('click', () => { const fi = dropZone.querySelector('input[type=file]'); if(fi) fi.click(); });
+
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function highlightDrop(name) {
+  const ti = dropZone.querySelector('.drop-title');
+  if (ti && name) ti.textContent = '✅ ' + name;
+}
+
+function closeModal() {
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+modalClose.addEventListener('click', closeModal);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+
+// ──────────────────────────────────────────────
+// SIMULATE PROCESS
+// ──────────────────────────────────────────────
+function simulateProcess(t) {
+  const fi = dropZone.querySelector('input[type=file]');
+  const urlI = document.getElementById('urlInput');
+  if (fi && !fi.files.length) {
+    dropZone.style.borderColor = 'var(--accent2)';
+    dropZone.querySelector('.drop-title').textContent = '⚠️ Please select a file first';
+    setTimeout(() => { dropZone.style.borderColor = ''; dropZone.querySelector('.drop-title').textContent = 'Drop files here or click to browse'; }, 2000);
+    return;
+  }
+  if (urlI && !urlI.value.trim()) {
+    urlI.style.borderColor = 'var(--accent2)';
+    setTimeout(() => urlI.style.borderColor = '', 2000);
+    return;
+  }
+  progressW.classList.add('show');
+  successMsg.classList.remove('show');
+  actionBtn.disabled = true;
+  let p = 0;
+  const msgs = ['Initializing…', 'Reading file…', 'Processing pages…', 'Optimizing output…', 'Finalizing…'];
+  const iv = setInterval(() => {
+    p += Math.random() * 22;
+    if (p > 100) p = 100;
+    progressF.style.width = p + '%';
+    progressL.textContent = msgs[Math.floor(p / 22)] || 'Almost done…';
+    if (p >= 100) {
+      clearInterval(iv);
+      progressL.textContent = 'Complete!';
+      setTimeout(() => {
+        progressW.classList.remove('show');
+        successMsg.classList.add('show');
+        successTxt.textContent = `✅ ${t.title} complete! Your file is ready to download.`;
+        actionBtn.textContent = '⬇️ Download File';
+        actionBtn.disabled = false;
+        actionBtn.onclick = () => { successTxt.textContent = '🎉 Download started!'; };
+      }, 300);
+    }
+  }, 160);
+}
+
+// ──────────────────────────────────────────────
+// SCROLL TO TOP
+// ──────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  scrollTopBtn.classList.toggle('show', window.scrollY > 400);
+});
+scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+// ──────────────────────────────────────────────
+// KEYBOARD ESC
+// ──────────────────────────────────────────────
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
